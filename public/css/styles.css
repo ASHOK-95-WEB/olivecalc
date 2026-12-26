@@ -1,0 +1,350 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #000000;
+  color: #263329;
+  font-family: "Courier New", Courier, monospace;
+  overflow-x: hidden;
+}
+
+/* Native 240 x 320 px phone viewport */
+#device-frame {
+  position: relative;
+  width: 240px;
+  height: 320px;
+  margin: 0 auto;
+  background-color: #000000;
+  overflow: hidden;
+}
+
+/* Exact visible opening: X=0..239, Y=58..141 (240 x 84 px) */
+#lcd-window {
+  position: absolute;
+  top: 58px;
+  left: 0px;
+  width: 240px;
+  height: 84px;
+  background-color: #AEB99A;
+  color: #263329;
+  overflow: hidden;
+  border-top: 1px solid #263329;
+  border-bottom: 1px solid #263329;
+}
+
+.screen {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 82px;
+  overflow: hidden;
+}
+
+.screen-active {
+  display: block;
+}
+
+/* Shared compact header (15 px high) */
+.lcd-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 15px;
+  padding: 1px 5px 0 5px;
+  background-color: #96A571;
+  border-bottom: 1px solid #263329;
+  font-size: 8px;
+  font-weight: bold;
+  line-height: 13px;
+  letter-spacing: 0.3px;
+  color: #263329;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hdr-left { float: left; }
+.hdr-right { float: right; }
+
+.hdr-pill {
+  display: inline-block;
+  padding: 0 2px;
+  margin-right: 3px;
+  border: 1px solid #263329;
+  font-size: 7px;
+  line-height: 10px;
+  vertical-align: middle;
+}
+
+.hdr-dim { opacity: 0.35; }
+
+/* Calculator LCD */
+#calc-expr {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 240px;
+  height: 19px;
+  padding: 2px 7px 0 7px;
+  font-size: 11px;
+  line-height: 16px;
+  color: #263329;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0.85;
+}
+
+#calc-main {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  width: 240px;
+  height: 35px;
+  padding: 0 7px;
+  font-size: 30px;
+  font-weight: bold;
+  line-height: 35px;
+  letter-spacing: 0.5px;
+  color: #263329;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#calc-main.calc-error {
+  font-size: 20px;
+}
+
+/* Shared compact bottom status bar (13 px high) */
+.lcd-status {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 240px;
+  height: 13px;
+  padding: 0 5px;
+  background-color: #96A571;
+  border-top: 1px solid #263329;
+  font-size: 8px;
+  font-weight: bold;
+  line-height: 12px;
+  letter-spacing: 0.2px;
+  color: #263329;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sts-left { float: left; }
+.sts-right { float: right; }
+
+/* Hidden AI Menu screen (4 rows inside 67 px) */
+#menu-list {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 240px;
+  height: 54px;
+  background-color: #AEB99A;
+}
+
+.menu-item {
+  width: 240px;
+  height: 13px;
+  padding: 0 6px;
+  font-size: 9px;
+  font-weight: bold;
+  line-height: 13px;
+  color: #263329;
+  background-color: #AEB99A;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.menu-item-selected {
+  background-color: #586B50;
+  color: #AEB99A;
+}
+
+/* AI Chat Interface (header 15 + body 42 + input 25 = 82 px) */
+#ai-body {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 240px;
+  height: 43px;
+  padding: 2px 5px;
+  font-size: 9px;
+  line-height: 10px;
+  color: #263329;
+  background-color: #AEB99A;
+  overflow: hidden;
+  word-wrap: break-word;
+}
+
+#ai-input-bar {
+  position: absolute;
+  top: 58px;
+  left: 0;
+  width: 240px;
+  height: 24px;
+  padding: 1px 4px;
+  background-color: #96A571;
+  border-top: 1px solid #263329;
+  font-size: 9px;
+  line-height: 11px;
+  color: #263329;
+  overflow: hidden;
+}
+
+#ai-input-text {
+  height: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#ai-input-hints {
+  height: 10px;
+  font-size: 7px;
+  line-height: 10px;
+  color: #263329;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Camera screen */
+#cam-body {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 240px;
+  height: 54px;
+  padding: 3px 6px;
+  font-size: 9px;
+  line-height: 12px;
+  background-color: #AEB99A;
+  color: #263329;
+  overflow: hidden;
+}
+
+#cam-preview {
+  display: none;
+  width: 72px;
+  height: 46px;
+  border: 1px solid #263329;
+  float: left;
+  margin-right: 6px;
+  object-fit: cover;
+  background-color: #171A19;
+}
+
+/* PIN screen */
+#pin-body {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  width: 240px;
+  height: 54px;
+  padding: 6px;
+  text-align: center;
+  background-color: #AEB99A;
+  color: #263329;
+}
+
+#pin-dots {
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 5px;
+  margin-top: 4px;
+}
+
+/* Hidden bottom region (Y=142..319, kept pure black except subtle test controls) */
+#hidden-controls {
+  position: absolute;
+  top: 150px;
+  left: 0;
+  width: 240px;
+  padding: 0 4px;
+  text-align: center;
+  background-color: #000000;
+}
+
+.ctrl-row {
+  margin-bottom: 3px;
+  font-size: 0;
+}
+
+/* Explicit high-contrast :focus and :focus-visible to override Cloud Phone highlights */
+.oc-btn {
+  display: inline-block;
+  min-width: 24px;
+  padding: 3px 5px;
+  margin: 1px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 9px;
+  font-weight: bold;
+  color: #AEB99A;
+  background-color: #171A19;
+  border: 1px solid #586B50;
+  cursor: pointer;
+}
+
+.oc-btn:focus,
+.oc-btn:focus-visible,
+.oc-btn:active {
+  color: #AEB99A;
+  background-color: #586B50;
+  border-color: #AEB99A;
+  outline: 2px solid #AEB99A;
+  outline-offset: 0;
+}
+
+.oc-btn-accent {
+  color: #263329;
+  background-color: #96A571;
+  border-color: #AEB99A;
+}
+
+.oc-btn-accent:focus,
+.oc-btn-accent:focus-visible,
+.oc-btn-accent:active {
+  color: #AEB99A;
+  background-color: #586B50;
+  border-color: #AEB99A;
+  outline: 2px solid #AEB99A;
+}
+
+#diag-box {
+  display: none;
+  margin-top: 4px;
+  padding: 3px 4px;
+  text-align: left;
+  font-size: 8px;
+  line-height: 1.25;
+  color: #96A571;
+  background-color: #000000;
+  border: 1px solid #263329;
+  max-height: 60px;
+  overflow-y: auto;
+  word-break: break-all;
+}
+
+#diag-box.diag-open {
+  display: block;
+}
+
+#cam-file-input {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+
+.sr-clear { clear: both; }

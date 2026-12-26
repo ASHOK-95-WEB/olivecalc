@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OliveCalc</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="device-frame">
+  <!-- Visible LCD Region: X=0..239, Y=58..141 (240 x 84 px exact) -->
+  <div id="lcd-window" aria-label="OliveCalc Display">
+
+    <!-- 1. Calculator Homepage (Default — Zero AI branding) -->
+    <div id="scr-calc" class="screen screen-active">
+      <div class="lcd-header">
+        <span class="hdr-left">
+          <span class="hdr-pill">DEG</span>
+          <span class="hdr-dim">SHIFT</span>
+        </span>
+        <span class="hdr-right">STD</span>
+        <span class="sr-clear"></span>
+      </div>
+      <div id="calc-expr"></div>
+      <div id="calc-main">0</div>
+      <div class="lcd-status">
+        <span class="sts-left" id="calc-sts-left">READY</span>
+        <span class="sts-right">240x84</span>
+        <span class="sr-clear"></span>
+      </div>
+    </div>
+
+    <!-- 2. Optional PIN Gate -->
+    <div id="scr-pin" class="screen">
+      <div class="lcd-header">
+        <span class="hdr-left">LOCK</span>
+        <span class="hdr-right">ESC:BACK</span>
+        <span class="sr-clear"></span>
+      </div>
+      <div id="pin-body">
+        <div>ENTER PIN</div>
+        <div id="pin-dots">____</div>
+      </div>
+      <div class="lcd-status">
+        <span class="sts-left">0-9 INPUT</span>
+        <span class="sts-right">BS:DEL</span>
+        <span class="sr-clear"></span>
+      </div>
+    </div>
+
+    <!-- 3. Hidden AI Selection Menu -->
+    <div id="scr-menu" class="screen">
+      <div class="lcd-header">
+        <span class="hdr-left">MODE SELECT</span>
+        <span class="hdr-right">1-4 / OK</span>
+        <span class="sr-clear"></span>
+      </div>
+      <div id="menu-list"></div>
+      <div class="lcd-status">
+        <span class="sts-left">UP/DN MOVE</span>
+        <span class="sts-right">ESC:CALC</span>
+        <span class="sr-clear"></span>
+      </div>
+    </div>
+
+    <!-- 4. Custom Olive-Green AI Interface -->
+    <div id="scr-ai" class="screen">
+      <div class="lcd-header">
+        <span class="hdr-left" id="ai-hdr-left">GEM MOCK</span>
+        <span class="hdr-right" id="ai-hdr-right">1/1</span>
+        <span class="sr-clear"></span>
+      </div>
+      <div id="ai-body"></div>
+      <div id="ai-input-bar">
+        <div id="ai-input-text">&gt; _</div>
+        <div id="ai-input-hints">[abc] *=Case #=Del Enter=Send</div>
+      </div>
+    </div>
+
+    <!-- 5. Camera Capture Screen -->
+    <div id="scr-camera" class="screen">
+      <div class="lcd-header">
+        <span class="hdr-left">CAMERA</span>
+        <span class="hdr-right">ESC:BACK</span>
+        <span class="sr-clear"></span>
+      </div>
+      <div id="cam-body">
+        <img id="cam-preview" alt="Captured question preview">
+        <div id="cam-status-text">Idle.</div>
+        <span class="sr-clear"></span>
+      </div>
+      <div class="lcd-status">
+        <span class="sts-left">JPEG &lt;=640px</span>
+        <span class="sts-right">SNAP/SEND</span>
+        <span class="sr-clear"></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Physically hidden bottom zone (Y=142..319): subtle keypad for desktop/unmounted testing -->
+  <div id="hidden-controls">
+    <div class="ctrl-row">
+      <button type="button" class="oc-btn" id="btn-d-7">7</button>
+      <button type="button" class="oc-btn" id="btn-d-8">8</button>
+      <button type="button" class="oc-btn" id="btn-d-9">9</button>
+      <button type="button" class="oc-btn" id="btn-op-div">&divide;</button>
+      <button type="button" class="oc-btn" id="btn-ac">AC</button>
+    </div>
+    <div class="ctrl-row">
+      <button type="button" class="oc-btn" id="btn-d-4">4</button>
+      <button type="button" class="oc-btn" id="btn-d-5">5</button>
+      <button type="button" class="oc-btn" id="btn-d-6">6</button>
+      <button type="button" class="oc-btn" id="btn-op-mul">&times;</button>
+      <button type="button" class="oc-btn" id="btn-bs">BS</button>
+    </div>
+    <div class="ctrl-row">
+      <button type="button" class="oc-btn" id="btn-d-1">1</button>
+      <button type="button" class="oc-btn" id="btn-d-2">2</button>
+      <button type="button" class="oc-btn" id="btn-d-3">3</button>
+      <button type="button" class="oc-btn" id="btn-op-sub">-</button>
+      <button type="button" class="oc-btn oc-btn-accent" id="btn-eq">=</button>
+    </div>
+    <div class="ctrl-row">
+      <button type="button" class="oc-btn" id="btn-d-0">0</button>
+      <button type="button" class="oc-btn" id="btn-d-dot">.</button>
+      <button type="button" class="oc-btn" id="btn-op-add">+</button>
+      <button type="button" class="oc-btn" id="btn-menu">Menu</button>
+      <button type="button" class="oc-btn" id="btn-diag">Diag:OFF</button>
+    </div>
+    <div class="ctrl-row">
+      <button type="button" class="oc-btn" id="btn-cam">Cam</button>
+      <button type="button" class="oc-btn" id="btn-cam-snap">Snap</button>
+      <button type="button" class="oc-btn" id="btn-cam-send">SendImg</button>
+      <button type="button" class="oc-btn" id="btn-cam-back">Back</button>
+    </div>
+    <div id="diag-box"></div>
+    <input type="file" id="cam-file-input" accept="image/*" capture="environment">
+  </div>
+</div>
+
+<script src="js/calculator.js"></script>
+<script src="js/keypad.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/ai-interface.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

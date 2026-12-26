@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "olivecalc",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-26",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "AI_MODE": "mock",
+    "ALLOWED_ORIGIN": "*",
+    "MAX_IMAGE_BYTES": "262144",
+    "MAX_MESSAGE_CHARS": "800",
+    "RATE_LIMIT_PER_MIN": "20",
+    "REQUEST_TIMEOUT_MS": "20000",
+    "OPENAI_MODEL": "gpt-6.1-terra",
+    "GEMINI_MODEL": "gemini-3.1-flash-lite",
+    "ANTHROPIC_MODEL": "claude-haiku-5-5"
+  }
+}

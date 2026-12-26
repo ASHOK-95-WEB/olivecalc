@@ -1,0 +1,14 @@
+{
+  "name": "olivecalc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OliveCalc DIY AI Scientific Calculator for itel Super Guru 4G Max (IT9310)",
+  "scripts": {
+    "test": "node tests/calculator.test.js && node tests/backend.test.js",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

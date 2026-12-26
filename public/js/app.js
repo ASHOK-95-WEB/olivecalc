@@ -1,6 +1,9 @@
 /**
  * OliveCalc Main Application Controller (ES5-compatible)
- * Manages Calculator, Hidden AI Menu, Optional PIN Gate, AI Chat, Camera, and Keypad Diagnostics.
+ * Screen-only 240 x 84 px interface inspired by the built-in itel Calculator:
+ *   D-pad Up=+   Down=-   Left=*   Right=/   OK/Enter==
+ *   SoftLeft/C=Clear   SoftRight/BS/#=Back   *=decimal(.)
+ *   Secret sequence 2580 opens Hidden AI Menu (also M on desktop).
  */
 (function () {
   var calc = window.OliveCalcEngine.createCalculator();
@@ -14,22 +17,22 @@
   ];
 
   var state = {
-    screen: 'calc',        // 'calc' | 'pin' | 'menu' | 'ai' | 'camera'
+    screen: 'calc',        // 'calc' | 'pin' | 'menu' | 'ai' | 'camera' | 'diag'
     menuIdx: 0,
     provider: 'gemini',
     aiModeLabel: 'MOCK',
-    aiPages: ['Type prompt via keys 0-9 or keyboard. Press OK/Send.'],
+    aiPages: ['Keys 2-9 multi-tap, 0 space, Enter send, SoftLeft cam.'],
     aiPageIdx: 0,
     aiInput: '',
     aiHistory: [],
     aiBusy: false,
     aiError: '',
     pendingImage: null,
-    camStatus: 'Idle. Press Capture to test rear camera.',
-    pinEnabled: false,     // Optional client-side gate (real security is backend APP_ACCESS_PIN secret)
+    camStatus: 'Press Snap to capture question.',
+    pinEnabled: false,
     pinExpected: '1234',
     pinInput: '',
-    diagOpen: false
+    flashTimer: null
   };
 
   function byId(id) { return document.getElementById(id); }
@@ -59,6 +62,20 @@
     return 'CLD';
   }
 
+  function flashDpad(btnId) {
+    var el = byId(btnId);
+    if (!el) { return; }
+    var ids = ['dpad-add', 'dpad-sub', 'dpad-mul', 'dpad-div', 'dpad-eq'];
+    for (var i = 0; i < ids.length; i++) {
+      setClass(byId(ids[i]), 'dpad-btn-flash', false);
+    }
+    setClass(el, 'dpad-btn-flash', true);
+    if (state.flashTimer) { clearTimeout(state.flashTimer); }
+    state.flashTimer = setTimeout(function () {
+      setClass(el, 'dpad-btn-flash', false);
+    }, 180);
+  }
+
   function showScreen(name) {
     state.screen = name;
     var map = {
@@ -66,7 +83,8 @@
       pin: 'scr-pin',
       menu: 'scr-menu',
       ai: 'scr-ai',
-      camera: 'scr-camera'
+      camera: 'scr-camera',
+      diag: 'scr-diag'
     };
     var keys = Object.keys(map);
     for (var i = 0; i < keys.length; i++) {
@@ -81,7 +99,6 @@
     var elMain = byId('calc-main');
     elMain.innerHTML = escHtml(calc.display);
     setClass(elMain, 'calc-error', calc.error);
-    byId('calc-sts-left').innerHTML = calc.error ? 'ERR' : (state.diagOpen ? 'DIAG' : 'READY');
 
     // PIN screen
     var dots = '';
@@ -89,14 +106,11 @@
     for (var q = state.pinInput.length; q < 4; q++) { dots += '_'; }
     byId('pin-dots').innerHTML = dots;
 
-    // Hidden AI Menu screen
+    // Hidden AI Menu screen (high-contrast selected item)
     var menuHtml = '';
     for (var i = 0; i < MENU_ITEMS.length; i++) {
       var cls = 'menu-item' + (i === state.menuIdx ? ' menu-item-selected' : '');
-      var suffix = '';
-      if (MENU_ITEMS[i].id !== 'back') {
-        suffix = ' [' + state.aiModeLabel + ']';
-      }
+      var suffix = (MENU_ITEMS[i].id !== 'back') ? (' [' + state.aiModeLabel + ']') : '';
       menuHtml += '<div class="' + cls + '">' + escHtml(MENU_ITEMS[i].label + suffix) + '</div>';
     }
     byId('menu-list').innerHTML = menuHtml;
@@ -114,7 +128,7 @@
     var caseTag = keypad.multiTap.upperCase ? 'ABC' : 'abc';
     var imgTag = state.pendingImage ? ' [IMG]' : '';
     byId('ai-input-text').innerHTML = '&gt; ' + escHtml(state.aiInput) + '_' + imgTag;
-    byId('ai-input-hints').innerHTML = '[' + caseTag + '] *=Case #=Del Enter=Send C=Cam M=Menu';
+    byId('ai-input-hints').innerHTML = '[' + caseTag + '] *=Case #=Del OK=Send C=Cam';
 
     // Camera screen
     byId('cam-status-text').innerHTML = escHtml(state.camStatus);
@@ -122,18 +136,22 @@
     if (state.pendingImage && state.pendingImage.dataUrl) {
       preview.src = state.pendingImage.dataUrl;
       preview.style.display = 'block';
+      byId('sk-cam-snap').innerHTML = 'Send';
     } else {
       preview.style.display = 'none';
+      byId('sk-cam-snap').innerHTML = 'Snap';
     }
 
-    // Diagnostic box in bottom hidden zone
-    setClass(byId('diag-box'), 'diag-open', state.diagOpen);
-    byId('btn-diag').innerHTML = state.diagOpen ? 'Diag:ON' : 'Diag:OFF';
-    if (state.diagOpen) {
-      byId('diag-box').innerHTML = keypad.keyLog.length
-        ? escHtml(keypad.keyLog.join('\n')).replace(/\n/g, '<br>')
-        : 'Press any key to log key/code/keyCode...';
+    // In-screen Diagnostic screen
+    if (keypad.lastKey) {
+      byId('diag-last').innerHTML = 'k=' + escHtml(keypad.lastKey.key) +
+        ' c=' + escHtml(keypad.lastKey.code) + ' kc=' + keypad.lastKey.keyCode;
+    } else {
+      byId('diag-last').innerHTML = 'key: -- | code: -- | kc: --';
     }
+    byId('diag-hist').innerHTML = keypad.keyLog.length
+      ? escHtml(keypad.keyLog.slice(0, 3).join('\n')).replace(/\n/g, '<br>')
+      : 'Press any physical key to inspect.';
   }
 
   function openHiddenMenu() {
@@ -145,6 +163,15 @@
     }
   }
 
+  function openCamera() {
+    state.camStatus = 'Checking camera...';
+    showScreen('camera');
+    window.OliveCalcCamera.probeStream(function (err) {
+      state.camStatus = err ? err : 'Camera ready. Press Snap/OK.';
+      render();
+    });
+  }
+
   function submitAi() {
     if (state.aiBusy) { return; }
     var text = state.aiInput.trim();
@@ -153,7 +180,6 @@
       render();
       return;
     }
-
     state.aiBusy = true;
     state.aiError = '';
     var imgToSend = state.pendingImage;
@@ -191,9 +217,13 @@
     }
     state.provider = chosen.id;
     state.aiError = '';
-    state.aiPages = ['[' + providerShort(state.provider) + ' READY] Keys 2-9 multi-tap, 0 space, Enter send.'];
+    state.aiPages = ['[' + providerShort(state.provider) + ' READY] Keys 2-9 multi-tap, 0 space, OK send.'];
     state.aiPageIdx = 0;
     showScreen('ai');
+  }
+
+  function preventIfSafe(ev) {
+    if (ev && ev.preventDefault) { ev.preventDefault(); }
   }
 
   function onKeyDown(ev) {
@@ -205,7 +235,7 @@
     var key = ev.key || '';
     var code = ev.keyCode || ev.which || 0;
 
-    // Never intercept Arrow keys globally (preserve normal Cloud Phone scrolling/focus)
+    // 1. CALCULATOR (itel built-in D-pad cross layout)
     if (state.screen === 'calc') {
       if (key >= '0' && key <= '9') {
         window.OliveCalcEngine.inputDigit(calc, key);
@@ -213,39 +243,56 @@
           openHiddenMenu();
           return;
         }
-      } else if (key === '.') {
+      } else if (key === '.' || key === '*') {
         window.OliveCalcEngine.inputDigit(calc, '.');
-      } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+      } else if (key === 'ArrowUp' || code === 38) {
+        preventIfSafe(ev);
+        window.OliveCalcEngine.inputOperator(calc, '+');
+        flashDpad('dpad-add');
+      } else if (key === 'ArrowDown' || code === 40) {
+        preventIfSafe(ev);
+        window.OliveCalcEngine.inputOperator(calc, '-');
+        flashDpad('dpad-sub');
+      } else if (key === 'ArrowLeft' || code === 37) {
+        preventIfSafe(ev);
+        window.OliveCalcEngine.inputOperator(calc, '*');
+        flashDpad('dpad-mul');
+      } else if (key === 'ArrowRight' || code === 39) {
+        preventIfSafe(ev);
+        window.OliveCalcEngine.inputOperator(calc, '/');
+        flashDpad('dpad-div');
+      } else if (key === '+' || key === '-' || key === '/') {
         window.OliveCalcEngine.inputOperator(calc, key);
-      } else if (key === 'Enter' || key === '=') {
+      } else if (key === 'Enter' || key === '=' || code === 13) {
+        preventIfSafe(ev);
         window.OliveCalcEngine.calculate(calc);
-      } else if (key === 'Backspace') {
+        flashDpad('dpad-eq');
+      } else if (key === 'Backspace' || key === '#' || key === 'SoftRight' || code === 8) {
         window.OliveCalcEngine.backspace(calc);
-      } else if (key === 'c' || key === 'C' || key === 'Escape') {
+      } else if (key === 'SoftLeft' || key === 'c' || key === 'C' || key === 'Escape' || code === 27) {
         window.OliveCalcEngine.clearAll(calc);
       } else if (key === 'm' || key === 'M') {
         openHiddenMenu();
         return;
       } else if (key === 'd' || key === 'D') {
-        state.diagOpen = !state.diagOpen;
+        showScreen('diag');
+        return;
       }
       render();
       return;
     }
 
+    // 2. PIN GATE
     if (state.screen === 'pin') {
       if (key >= '0' && key <= '9') {
         state.pinInput += key;
         if (state.pinInput.length === 4) {
-          if (state.pinInput === state.pinExpected) {
-            showScreen('menu');
-            return;
-          }
+          if (state.pinInput === state.pinExpected) { showScreen('menu'); return; }
           state.pinInput = '';
         }
-      } else if (key === 'Backspace') {
+      } else if (key === 'Backspace' || key === '#' || key === 'SoftRight') {
         state.pinInput = state.pinInput.slice(0, -1);
-      } else if (key === 'Escape') {
+      } else if (key === 'SoftLeft' || key === 'Escape') {
         showScreen('calc');
         return;
       }
@@ -253,14 +300,18 @@
       return;
     }
 
+    // 3. HIDDEN AI MENU
     if (state.screen === 'menu') {
       if (key === '1') { state.menuIdx = 0; handleMenuSelect(); return; }
       if (key === '2') { state.menuIdx = 1; handleMenuSelect(); return; }
       if (key === '3') { state.menuIdx = 2; handleMenuSelect(); return; }
-      if (key === '4' || key === 'Escape') { showScreen('calc'); return; }
+      if (key === '4' || key === 'Escape' || key === 'SoftRight') { showScreen('calc'); return; }
+      if (key === 'SoftLeft' || key === 'd' || key === 'D') { showScreen('diag'); return; }
       if (key === 'ArrowUp' || code === 38) {
+        preventIfSafe(ev);
         state.menuIdx = (state.menuIdx + MENU_ITEMS.length - 1) % MENU_ITEMS.length;
       } else if (key === 'ArrowDown' || code === 40) {
+        preventIfSafe(ev);
         state.menuIdx = (state.menuIdx + 1) % MENU_ITEMS.length;
       } else if (key === 'Enter' || code === 13) {
         handleMenuSelect();
@@ -270,11 +321,15 @@
       return;
     }
 
+    // 4. AI CHAT
     if (state.screen === 'ai') {
-      if (key === 'Escape') { showScreen('menu'); return; }
-      if (key === 'ArrowUp' || key === '[') {
+      if (key === 'Escape' || key === 'SoftRight') { showScreen('menu'); return; }
+      if (key === 'SoftLeft') { openCamera(); return; }
+      if (key === 'ArrowUp' || key === '[' || code === 38) {
+        preventIfSafe(ev);
         if (state.aiPageIdx > 0) { state.aiPageIdx -= 1; }
-      } else if (key === 'ArrowDown' || key === ']') {
+      } else if (key === 'ArrowDown' || key === ']' || code === 40) {
+        preventIfSafe(ev);
         if (state.aiPageIdx < state.aiPages.length - 1) { state.aiPageIdx += 1; }
       } else if (key === '*') {
         window.OliveCalcKeypad.toggleCase(keypad);
@@ -287,6 +342,7 @@
       } else if (key >= '0' && key <= '9') {
         state.aiInput = window.OliveCalcKeypad.applyMultiTap(keypad, state.aiInput, key);
       } else if (key.length === 1 && !ev.ctrlKey && !ev.metaKey) {
+        if (key === 'c' || key === 'C') { openCamera(); return; }
         if (key === 'm' || key === 'M') { showScreen('menu'); return; }
         state.aiInput += key;
       }
@@ -294,8 +350,27 @@
       return;
     }
 
+    // 5. CAMERA
     if (state.screen === 'camera') {
-      if (key === 'Escape') { showScreen('ai'); return; }
+      if (key === 'Escape' || key === 'SoftRight') { showScreen('ai'); return; }
+      if (key === 'Enter' || key === 'SoftLeft' || code === 13) {
+        if (state.pendingImage) {
+          showScreen('ai');
+          submitAi();
+        } else {
+          var fi = byId('cam-file-input');
+          if (fi) { fi.click(); }
+        }
+        return;
+      }
+      render();
+      return;
+    }
+
+    // 6. IN-SCREEN DIAGNOSTICS
+    if (state.screen === 'diag') {
+      if (key === 'Escape' || key === 'SoftRight') { showScreen('menu'); return; }
+      if (key === 'SoftLeft') { keypad.keyLog = []; keypad.lastKey = null; }
       render();
     }
   }
@@ -306,75 +381,36 @@
   }
 
   function bindControls() {
-    // Hidden-zone buttons for keypad-free desktop / unmounted testing
-    var digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.'];
-    for (var i = 0; i < digits.length; i++) {
-      (function (d) {
-        bindBtn('btn-d-' + (d === '.' ? 'dot' : d), function () {
-          if (state.screen === 'calc') {
-            window.OliveCalcEngine.inputDigit(calc, d);
-            if (d !== '.' && window.OliveCalcKeypad.pushSecretChar(keypad, d)) {
-              openHiddenMenu();
-              return;
-            }
-          } else if (state.screen === 'ai' && d !== '.') {
-            state.aiInput = window.OliveCalcKeypad.applyMultiTap(keypad, state.aiInput, d);
-          }
-          render();
-        });
-      })(digits[i]);
-    }
+    bindBtn('dpad-add', function () { window.OliveCalcEngine.inputOperator(calc, '+'); flashDpad('dpad-add'); render(); });
+    bindBtn('dpad-sub', function () { window.OliveCalcEngine.inputOperator(calc, '-'); flashDpad('dpad-sub'); render(); });
+    bindBtn('dpad-mul', function () { window.OliveCalcEngine.inputOperator(calc, '*'); flashDpad('dpad-mul'); render(); });
+    bindBtn('dpad-div', function () { window.OliveCalcEngine.inputOperator(calc, '/'); flashDpad('dpad-div'); render(); });
+    bindBtn('dpad-eq', function () { window.OliveCalcEngine.calculate(calc); flashDpad('dpad-eq'); render(); });
 
-    bindBtn('btn-op-add', function () { window.OliveCalcEngine.inputOperator(calc, '+'); render(); });
-    bindBtn('btn-op-sub', function () { window.OliveCalcEngine.inputOperator(calc, '-'); render(); });
-    bindBtn('btn-op-mul', function () { window.OliveCalcEngine.inputOperator(calc, '*'); render(); });
-    bindBtn('btn-op-div', function () { window.OliveCalcEngine.inputOperator(calc, '/'); render(); });
-    bindBtn('btn-eq', function () {
-      if (state.screen === 'calc') { window.OliveCalcEngine.calculate(calc); }
-      else if (state.screen === 'menu') { handleMenuSelect(); return; }
-      else if (state.screen === 'ai') { submitAi(); return; }
-      render();
-    });
-    bindBtn('btn-bs', function () {
-      if (state.screen === 'calc') { window.OliveCalcEngine.backspace(calc); }
-      else if (state.screen === 'ai') { state.aiInput = state.aiInput.slice(0, -1); }
-      render();
-    });
-    bindBtn('btn-ac', function () {
-      if (state.screen === 'calc') { window.OliveCalcEngine.clearAll(calc); }
-      else { showScreen('calc'); return; }
-      render();
-    });
+    bindBtn('sk-clear', function () { window.OliveCalcEngine.clearAll(calc); render(); });
+    bindBtn('sk-back', function () { window.OliveCalcEngine.backspace(calc); render(); });
 
-    bindBtn('btn-menu', function () { openHiddenMenu(); });
-    bindBtn('btn-diag', function () { state.diagOpen = !state.diagOpen; render(); });
-    bindBtn('btn-cam', function () {
-      state.camStatus = 'Checking camera...';
-      showScreen('camera');
-      window.OliveCalcCamera.probeStream(function (err) {
-        if (err) {
-          state.camStatus = err;
-        } else {
-          state.camStatus = 'Rear camera ready. Tap Snap to capture.';
-        }
-        render();
-      });
-    });
+    bindBtn('sk-pin-cancel', function () { showScreen('calc'); });
+    bindBtn('sk-pin-del', function () { state.pinInput = state.pinInput.slice(0, -1); render(); });
 
-    bindBtn('btn-cam-snap', function () {
-      var input = byId('cam-file-input');
-      if (input) { input.click(); }
-    });
-    bindBtn('btn-cam-send', function () {
-      if (!state.pendingImage) {
-        state.camStatus = 'Capture an image first.';
-        render();
-        return;
+    bindBtn('sk-menu-diag', function () { showScreen('diag'); });
+    bindBtn('sk-menu-back', function () { showScreen('calc'); });
+    bindBtn('sk-ai-cam', function () { openCamera(); });
+    bindBtn('sk-ai-back', function () { showScreen('menu'); });
+
+    bindBtn('sk-cam-snap', function () {
+      if (state.pendingImage) {
+        showScreen('ai');
+        submitAi();
+      } else {
+        var input = byId('cam-file-input');
+        if (input) { input.click(); }
       }
-      showScreen('ai');
-      submitAi();
     });
-    bindBtn('btn-cam-back', function () { showScreen('ai'); });
+    bindBtn('sk-cam-back', function () { showScreen('ai'); });
+
+    bindBtn('sk-diag-clear', function () { keypad.keyLog = []; keypad.lastKey = null; render(); });
+    bindBtn('sk-diag-back', function () { showScreen('menu'); });
 
     var fileInput = byId('cam-file-input');
     if (fileInput) {

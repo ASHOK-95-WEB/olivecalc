@@ -4,146 +4,173 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>OliveCalc</title>
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body>
 
 <div id="device-frame">
-  <!-- Visible LCD Region: X=0..239, Y=58..141 (240 x 84 px exact) -->
-  <div id="lcd-window" aria-label="OliveCalc Display">
 
-    <!-- 1. Calculator Homepage (Default — Zero AI branding) -->
-    <div id="scr-calc" class="screen screen-active">
-      <div class="lcd-header">
-        <span class="hdr-left">
-          <span class="hdr-pill">DEG</span>
-          <span class="hdr-dim">SHIFT</span>
-        </span>
-        <span class="hdr-right">STD</span>
+  <!-- 1. CALCULATOR HOMEPAGE (Full-screen 240x320 itel Calculator architecture in OliveCalc olive-green) -->
+  <div id="scr-calc" class="screen screen-active">
+    <div class="itel-header">
+      <div class="itel-header-sub">
+        <span class="sub-left"><span class="hdr-pill">DEG</span></span>
+        <span class="sub-right">STD</span>
         <span class="sr-clear"></span>
       </div>
+      Calculator
+    </div>
+
+    <!-- Display Band: Y=58..141 (84 px exact — aligns inside physical 55x16 mm opening!) -->
+    <div class="itel-display-band">
       <div id="calc-expr"></div>
       <div id="calc-main">0</div>
-      <div class="lcd-status">
-        <span class="sts-left" id="calc-sts-left">READY</span>
-        <span class="sts-right">240x84</span>
+      <div class="band-strip">
+        <span class="sub-left">READY</span>
+        <span class="sub-right">0-9  *=.  #=BS</span>
         <span class="sr-clear"></span>
       </div>
     </div>
 
-    <!-- 2. Optional PIN Gate -->
-    <div id="scr-pin" class="screen">
-      <div class="lcd-header">
-        <span class="hdr-left">LOCK</span>
-        <span class="hdr-right">ESC:BACK</span>
-        <span class="sr-clear"></span>
+    <!-- Large Center Circular D-Pad Operator Wheel: Y=142..287 -->
+    <div class="itel-pad-area">
+      <div id="dpad-cross" aria-label="Operator D-pad">
+        <button type="button" id="dpad-add" class="dpad-btn" title="Up: +">+</button>
+        <button type="button" id="dpad-mul" class="dpad-btn" title="Left: multiply">&times;</button>
+        <button type="button" id="dpad-eq" class="dpad-btn" title="OK: =">=</button>
+        <button type="button" id="dpad-div" class="dpad-btn" title="Right: divide">&divide;</button>
+        <button type="button" id="dpad-sub" class="dpad-btn" title="Down: -">-</button>
       </div>
+    </div>
+
+    <!-- Bottom Softkey Bar: Y=288..319 -->
+    <div class="itel-softkeys">
+      <button type="button" id="sk-clear" class="sk-btn sk-left">Clear</button>
+      <button type="button" id="sk-back" class="sk-btn sk-right">Back</button>
+      <span class="sr-clear"></span>
+    </div>
+  </div>
+
+  <!-- 2. Optional PIN Gate -->
+  <div id="scr-pin" class="screen">
+    <div class="itel-header">
+      <div class="itel-header-sub"><span class="sub-left">LOCK</span><span class="sub-right">0-9</span><span class="sr-clear"></span></div>
+      Enter PIN
+    </div>
+    <div class="itel-display-band">
       <div id="pin-body">
         <div>ENTER PIN</div>
         <div id="pin-dots">____</div>
       </div>
-      <div class="lcd-status">
-        <span class="sts-left">0-9 INPUT</span>
-        <span class="sts-right">BS:DEL</span>
-        <span class="sr-clear"></span>
-      </div>
     </div>
+    <div class="itel-pad-area">
+      <div class="pad-hint">Type 4 digits using keypad.<br>Press Back to delete.<br>Press Cancel to exit.</div>
+    </div>
+    <div class="itel-softkeys">
+      <button type="button" id="sk-pin-cancel" class="sk-btn sk-left">Cancel</button>
+      <button type="button" id="sk-pin-del" class="sk-btn sk-right">Back</button>
+      <span class="sr-clear"></span>
+    </div>
+  </div>
 
-    <!-- 3. Hidden AI Selection Menu -->
-    <div id="scr-menu" class="screen">
-      <div class="lcd-header">
-        <span class="hdr-left">MODE SELECT</span>
-        <span class="hdr-right">1-4 / OK</span>
-        <span class="sr-clear"></span>
-      </div>
+  <!-- 3. Hidden AI Selection Menu -->
+  <div id="scr-menu" class="screen">
+    <div class="itel-header">
+      <div class="itel-header-sub"><span class="sub-left">1-4 / OK</span><span class="sub-right">MODE</span><span class="sr-clear"></span></div>
+      Select Mode
+    </div>
+    <div class="itel-display-band">
       <div id="menu-list"></div>
-      <div class="lcd-status">
-        <span class="sts-left">UP/DN MOVE</span>
-        <span class="sts-right">ESC:CALC</span>
-        <span class="sr-clear"></span>
-      </div>
     </div>
+    <div class="itel-pad-area">
+      <div class="pad-hint">Use Up / Down arrows to move.<br>Press OK or keys 1-4 to select.<br>Press Diag for keypad codes.</div>
+    </div>
+    <div class="itel-softkeys">
+      <button type="button" id="sk-menu-diag" class="sk-btn sk-left">Diag</button>
+      <button type="button" id="sk-menu-back" class="sk-btn sk-right">Back</button>
+      <span class="sr-clear"></span>
+    </div>
+  </div>
 
-    <!-- 4. Custom Olive-Green AI Interface -->
-    <div id="scr-ai" class="screen">
-      <div class="lcd-header">
-        <span class="hdr-left" id="ai-hdr-left">GEM MOCK</span>
-        <span class="hdr-right" id="ai-hdr-right">1/1</span>
+  <!-- 4. Custom Olive-Green AI Interface -->
+  <div id="scr-ai" class="screen">
+    <div class="itel-header">
+      <div class="itel-header-sub">
+        <span class="sub-left" id="ai-hdr-left">GEM MOCK</span>
+        <span class="sub-right" id="ai-hdr-right">1/1</span>
         <span class="sr-clear"></span>
       </div>
+      Assistant
+    </div>
+    <div class="itel-display-band">
       <div id="ai-body"></div>
       <div id="ai-input-bar">
         <div id="ai-input-text">&gt; _</div>
-        <div id="ai-input-hints">[abc] *=Case #=Del Enter=Send</div>
+        <div id="ai-input-hints">[abc] *=Case #=Del OK=Send</div>
       </div>
     </div>
+    <div class="itel-pad-area">
+      <div class="pad-hint">Keys 2-9: multi-tap text<br>0: space | *: abc/ABC | #: delete<br>Up/Down: scroll pages | OK: send</div>
+    </div>
+    <div class="itel-softkeys">
+      <button type="button" id="sk-ai-cam" class="sk-btn sk-left">Cam</button>
+      <button type="button" id="sk-ai-back" class="sk-btn sk-right">Back</button>
+      <span class="sr-clear"></span>
+    </div>
+  </div>
 
-    <!-- 5. Camera Capture Screen -->
-    <div id="scr-camera" class="screen">
-      <div class="lcd-header">
-        <span class="hdr-left">CAMERA</span>
-        <span class="hdr-right">ESC:BACK</span>
-        <span class="sr-clear"></span>
-      </div>
+  <!-- 5. Camera Capture Screen -->
+  <div id="scr-camera" class="screen">
+    <div class="itel-header">
+      <div class="itel-header-sub"><span class="sub-left">CAMERA</span><span class="sub-right">JPEG &lt;=640px</span><span class="sr-clear"></span></div>
+      Capture
+    </div>
+    <div class="itel-display-band">
       <div id="cam-body">
         <img id="cam-preview" alt="Captured question preview">
         <div id="cam-status-text">Idle.</div>
         <span class="sr-clear"></span>
       </div>
-      <div class="lcd-status">
-        <span class="sts-left">JPEG &lt;=640px</span>
-        <span class="sts-right">SNAP/SEND</span>
-        <span class="sr-clear"></span>
+    </div>
+    <div class="itel-pad-area">
+      <div class="pad-hint">Press Snap (or OK) to capture.<br>Image compresses automatically.<br>Press Send to submit to AI.</div>
+    </div>
+    <div class="itel-softkeys">
+      <button type="button" id="sk-cam-snap" class="sk-btn sk-left">Snap</button>
+      <button type="button" id="sk-cam-back" class="sk-btn sk-right">Back</button>
+      <span class="sr-clear"></span>
+    </div>
+  </div>
+
+  <!-- 6. In-Screen Keypad Diagnostic Screen -->
+  <div id="scr-diag" class="screen">
+    <div class="itel-header">
+      <div class="itel-header-sub"><span class="sub-left">DIAG</span><span class="sub-right">PRESS ANY</span><span class="sr-clear"></span></div>
+      Key Test
+    </div>
+    <div class="itel-display-band">
+      <div id="diag-body">
+        <div id="diag-last">key: -- | code: -- | kc: --</div>
+        <div id="diag-hist">Press any physical key to inspect.</div>
       </div>
     </div>
-
+    <div class="itel-pad-area">
+      <div class="pad-hint">Press physical keys 0-9, *, #,<br>Arrows, SoftLeft, SoftRight, OK<br>to inspect exact key codes.</div>
+    </div>
+    <div class="itel-softkeys">
+      <button type="button" id="sk-diag-clear" class="sk-btn sk-left">Clear</button>
+      <button type="button" id="sk-diag-back" class="sk-btn sk-right">Back</button>
+      <span class="sr-clear"></span>
+    </div>
   </div>
 
-  <!-- Physically hidden bottom zone (Y=142..319): subtle keypad for desktop/unmounted testing -->
-  <div id="hidden-controls">
-    <div class="ctrl-row">
-      <button type="button" class="oc-btn" id="btn-d-7">7</button>
-      <button type="button" class="oc-btn" id="btn-d-8">8</button>
-      <button type="button" class="oc-btn" id="btn-d-9">9</button>
-      <button type="button" class="oc-btn" id="btn-op-div">&divide;</button>
-      <button type="button" class="oc-btn" id="btn-ac">AC</button>
-    </div>
-    <div class="ctrl-row">
-      <button type="button" class="oc-btn" id="btn-d-4">4</button>
-      <button type="button" class="oc-btn" id="btn-d-5">5</button>
-      <button type="button" class="oc-btn" id="btn-d-6">6</button>
-      <button type="button" class="oc-btn" id="btn-op-mul">&times;</button>
-      <button type="button" class="oc-btn" id="btn-bs">BS</button>
-    </div>
-    <div class="ctrl-row">
-      <button type="button" class="oc-btn" id="btn-d-1">1</button>
-      <button type="button" class="oc-btn" id="btn-d-2">2</button>
-      <button type="button" class="oc-btn" id="btn-d-3">3</button>
-      <button type="button" class="oc-btn" id="btn-op-sub">-</button>
-      <button type="button" class="oc-btn oc-btn-accent" id="btn-eq">=</button>
-    </div>
-    <div class="ctrl-row">
-      <button type="button" class="oc-btn" id="btn-d-0">0</button>
-      <button type="button" class="oc-btn" id="btn-d-dot">.</button>
-      <button type="button" class="oc-btn" id="btn-op-add">+</button>
-      <button type="button" class="oc-btn" id="btn-menu">Menu</button>
-      <button type="button" class="oc-btn" id="btn-diag">Diag:OFF</button>
-    </div>
-    <div class="ctrl-row">
-      <button type="button" class="oc-btn" id="btn-cam">Cam</button>
-      <button type="button" class="oc-btn" id="btn-cam-snap">Snap</button>
-      <button type="button" class="oc-btn" id="btn-cam-send">SendImg</button>
-      <button type="button" class="oc-btn" id="btn-cam-back">Back</button>
-    </div>
-    <div id="diag-box"></div>
-    <input type="file" id="cam-file-input" accept="image/*" capture="environment">
-  </div>
+  <input type="file" id="cam-file-input" accept="image/*" capture="environment">
 </div>
 
-<script src="js/calculator.js"></script>
-<script src="js/keypad.js"></script>
-<script src="js/camera.js"></script>
-<script src="js/ai-interface.js"></script>
-<script src="js/app.js"></script>
+<script src="js/calculator.js?v=2"></script>
+<script src="js/keypad.js?v=2"></script>
+<script src="js/camera.js?v=2"></script>
+<script src="js/ai-interface.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

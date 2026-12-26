@@ -9,7 +9,7 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
-    "AI_MODE": "mock",
+    "AI_MODE": "live",
     "ALLOWED_ORIGIN": "*",
     "MAX_IMAGE_BYTES": "262144",
     "MAX_MESSAGE_CHARS": "800",

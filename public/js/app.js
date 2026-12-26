@@ -154,8 +154,16 @@
       : 'Press any physical key to inspect.';
   }
 
+  function isOkOrEqualsKey(key, code) {
+    return key === 'Enter' || key === '=' || key === 'Select' ||
+      key === 'Accept' || key === 'OK' || key === 'Ok' ||
+      key === 'Center' || key === 'SoftCenter' ||
+      code === 13 || code === 23 || code === 66 || code === 187;
+  }
+
   function handleCalcEquals() {
-    if (!calc.expression && calc.display === keypad.secretSequence) {
+    var expr = String(calc.expression || '').replace(/\s+/g, '');
+    if (expr === keypad.secretSequence) {
       window.OliveCalcEngine.clearAll(calc);
       openHiddenMenu();
       return;
@@ -270,7 +278,7 @@
         flashDpad('dpad-div');
       } else if (key === '+' || key === '-' || key === '/') {
         window.OliveCalcEngine.inputOperator(calc, key);
-      } else if (key === 'Enter' || key === '=' || code === 13) {
+      } else if (isOkOrEqualsKey(key, code)) {
         preventIfSafe(ev);
         handleCalcEquals();
         return;
@@ -320,7 +328,7 @@
       } else if (key === 'ArrowDown' || code === 40) {
         preventIfSafe(ev);
         state.menuIdx = (state.menuIdx + 1) % MENU_ITEMS.length;
-      } else if (key === 'Enter' || code === 13) {
+      } else if (isOkOrEqualsKey(key, code)) {
         handleMenuSelect();
         return;
       }

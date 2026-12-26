@@ -64,4 +64,14 @@ var pages = ai.paginateText(longReply);
 assert.ok(pages.length >= 2, 'Long reply should paginate into 2+ pages');
 passed += 1;
 
+// Secret code 2985 entered on calculator stays in expression until Enter/=
+calc.clearAll(c);
+calc.inputDigit(c, '2');
+calc.inputDigit(c, '9');
+calc.inputDigit(c, '8');
+calc.inputDigit(c, '5');
+assert.strictEqual(c.expression, '2985');
+assert.strictEqual(c.display, '2985');
+passed += 1;
+
 console.log('PASS calculator & keypad tests: ' + passed + '/' + passed);

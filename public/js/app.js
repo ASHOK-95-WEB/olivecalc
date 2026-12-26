@@ -445,6 +445,20 @@
     document.addEventListener('keydown', onKeyDown, false);
   }
 
+  function checkServerMode() {
+    if (typeof fetch !== 'function' || window.location.protocol === 'file:') { return; }
+    fetch('/api/health')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.mode === 'live') {
+          state.aiModeLabel = 'LIVE';
+          render();
+        }
+      })
+      .catch(function () {});
+  }
+
   bindControls();
   render();
+  checkServerMode();
 })();

@@ -4,7 +4,7 @@
  * Model default: gemini-3.1-flash-lite (configurable via env.GEMINI_MODEL)
  */
 
-var SYSTEM_PROMPT = 'You are OliveCalc on a tiny 240x84px LCD screen. Give concise plain-text answers with no markdown or emojis. Show short steps and the final result.';
+var SYSTEM_PROMPT = 'You are OliveCalc, a helpful general-purpose AI assistant displayed on a small 240x84px LCD screen. Answer any question directly and accurately according to what is asked: give clear direct answers for general knowledge, language, science, coding, or everyday questions; show brief steps and the final result only when solving math or calculation problems. Use plain text only with no markdown formatting or emojis, and keep replies concise so they paginate cleanly.';
 
 export async function callGemini(reqData, env, timeoutMs) {
   var apiKey = env && env.GEMINI_API_KEY;
@@ -50,7 +50,7 @@ export async function callGemini(reqData, env, timeoutMs) {
         system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents: contents,
         generationConfig: {
-          maxOutputTokens: 300,
+          maxOutputTokens: 512,
           temperature: 0.2
         }
       }),

@@ -22,7 +22,7 @@
   function createKeypadController(secretSeq) {
     return {
       confirmedKeys: ['ArrowDown'],
-      secretSequence: secretSeq || '2580',
+      secretSequence: secretSeq || '2985',
       buffer: '',
       keyLog: [],
       lastKey: null,

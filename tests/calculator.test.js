@@ -49,12 +49,12 @@ assert.strictEqual(c.display, '9');
 passed += 1;
 
 // Multi-tap / secret sequence check
-var kp = require('../public/js/keypad.js').createKeypadController('2580');
+var kp = require('../public/js/keypad.js').createKeypadController('2985');
 var keypadMod = require('../public/js/keypad.js');
 assert.strictEqual(keypadMod.pushSecretChar(kp, '2'), false);
-assert.strictEqual(keypadMod.pushSecretChar(kp, '5'), false);
+assert.strictEqual(keypadMod.pushSecretChar(kp, '9'), false);
 assert.strictEqual(keypadMod.pushSecretChar(kp, '8'), false);
-assert.strictEqual(keypadMod.pushSecretChar(kp, '0'), true);
+assert.strictEqual(keypadMod.pushSecretChar(kp, '5'), true);
 passed += 1;
 
 // Pagination check

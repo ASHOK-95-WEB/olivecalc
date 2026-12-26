@@ -3,11 +3,11 @@
  * Screen-only 240 x 84 px interface inspired by the built-in itel Calculator:
  *   D-pad Up=+   Down=-   Left=*   Right=/   OK/Enter==
  *   SoftLeft/C=Clear   SoftRight/BS/#=Back   *=decimal(.)
- *   Secret sequence 2580 opens Hidden AI Menu (also M on desktop).
+ *   Type 2985 and press Enter or = to open Hidden AI Menu (also M on desktop).
  */
 (function () {
   var calc = window.OliveCalcEngine.createCalculator();
-  var keypad = window.OliveCalcKeypad.createKeypadController('2580');
+  var keypad = window.OliveCalcKeypad.createKeypadController('2985');
 
   var MENU_ITEMS = [
     { id: 'openai', label: '1. ChatGPT' },
@@ -154,6 +154,17 @@
       : 'Press any physical key to inspect.';
   }
 
+  function handleCalcEquals() {
+    if (!calc.expression && calc.display === keypad.secretSequence) {
+      window.OliveCalcEngine.clearAll(calc);
+      openHiddenMenu();
+      return;
+    }
+    window.OliveCalcEngine.calculate(calc);
+    flashDpad('dpad-eq');
+    render();
+  }
+
   function openHiddenMenu() {
     if (state.pinEnabled) {
       state.pinInput = '';
@@ -239,10 +250,6 @@
     if (state.screen === 'calc') {
       if (key >= '0' && key <= '9') {
         window.OliveCalcEngine.inputDigit(calc, key);
-        if (window.OliveCalcKeypad.pushSecretChar(keypad, key)) {
-          openHiddenMenu();
-          return;
-        }
       } else if (key === '.' || key === '*') {
         window.OliveCalcEngine.inputDigit(calc, '.');
       } else if (key === 'ArrowUp' || code === 38) {
@@ -265,8 +272,8 @@
         window.OliveCalcEngine.inputOperator(calc, key);
       } else if (key === 'Enter' || key === '=' || code === 13) {
         preventIfSafe(ev);
-        window.OliveCalcEngine.calculate(calc);
-        flashDpad('dpad-eq');
+        handleCalcEquals();
+        return;
       } else if (key === 'Backspace' || key === '#' || key === 'SoftRight' || code === 8) {
         window.OliveCalcEngine.backspace(calc);
       } else if (key === 'SoftLeft' || key === 'c' || key === 'C' || key === 'Escape' || code === 27) {
@@ -385,7 +392,7 @@
     bindBtn('dpad-sub', function () { window.OliveCalcEngine.inputOperator(calc, '-'); flashDpad('dpad-sub'); render(); });
     bindBtn('dpad-mul', function () { window.OliveCalcEngine.inputOperator(calc, '*'); flashDpad('dpad-mul'); render(); });
     bindBtn('dpad-div', function () { window.OliveCalcEngine.inputOperator(calc, '/'); flashDpad('dpad-div'); render(); });
-    bindBtn('dpad-eq', function () { window.OliveCalcEngine.calculate(calc); flashDpad('dpad-eq'); render(); });
+    bindBtn('dpad-eq', function () { handleCalcEquals(); });
 
     bindBtn('sk-clear', function () { window.OliveCalcEngine.clearAll(calc); render(); });
     bindBtn('sk-back', function () { window.OliveCalcEngine.backspace(calc); render(); });
